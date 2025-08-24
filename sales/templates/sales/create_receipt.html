@@ -1,0 +1,322 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สร้างใบเสร็จ</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" />
+    
+    {{ receipt_form.media.css }}
+    {{ formset.media.css }}
+
+    <style>
+        /* Select2 Styling */
+        .select2-container {
+            width: 100% !important;
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'dashboard' %}">
+                <i class="fas fa-chart-line me-2"></i>Dashboard
+            </a>
+            <span class="navbar-text ms-auto me-3">
+                <i class="fas fa-user me-1"></i>สวัสดี, {{ request.user.username }}
+            </span>
+            <a href="{% url 'logout' %}" class="btn btn-outline-light">
+                <i class="fas fa-sign-out-alt me-1"></i>ออกจากระบบ
+            </a>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h1 class="mb-0">
+                            <i class="fas fa-receipt me-2"></i>สร้างใบเสร็จใหม่
+                        </h1>
+                    </div>
+                    <div class="card-body p-4">
+                        <form method="post" id="receipt-form">
+                            {% csrf_token %}
+                            
+                            <div class="row mb-4">
+                                <div class="col-md-12">
+                                    <h4 class="mb-3 text-primary">
+                                        <i class="fas fa-user me-2"></i>ข้อมูลลูกค้า
+                                    </h4>
+                                    <div class="card bg-light">
+                                        <div class="card-body">
+                                            {{ receipt_form.as_p }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr class="my-4">
+
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <h4 class="mb-3 text-primary">
+                                        <i class="fas fa-shopping-cart me-2"></i>รายการสินค้า/บริการ
+                                    </h4>
+                                    <div id="form-container">
+                                        {{ formset.management_form }}
+                                        {% for form in formset %}
+                                        <div class="card mb-3 item-form">
+                                            <div class="card-header d-flex justify-content-between align-items-center">
+                                                <h6 class="mb-0">
+                                                    <i class="fas fa-box me-2"></i>รายการที่ {{ forloop.counter }}
+                                                </h6>
+                                                {% if forloop.counter > formset.extra %}
+                                                <button type="button" class="btn btn-sm btn-outline-danger remove-item">
+                                                    <i class="fas fa-trash me-1"></i>ลบรายการ
+                                                </button>
+                                                {% endif %}
+                                            </div>
+                                            <div class="card-body">
+                                                {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+                                                <div class="row">
+                                                    <div class="col-md-4 mb-3">
+                                                        <label class="form-label">{{ form.product.label }}</label>
+                                                        {{ form.product }}
+                                                        {% if form.product.errors %}
+                                                            <div class="invalid-feedback">{{ form.product.errors.0 }}</div>
+                                                        {% endif %}
+                                                    </div>
+                                                    <div class="col-md-4 mb-3">
+                                                        <label class="form-label">{{ form.service.label }}</label>
+                                                        {{ form.service }}
+                                                        {% if form.service.errors %}
+                                                            <div class="invalid-feedback">{{ form.service.errors.0 }}</div>
+                                                        {% endif %}
+                                                    </div>
+                                                    <div class="col-md-2 mb-3">
+                                                        <label class="form-label">{{ form.quantity.label }}</label>
+                                                        {{ form.quantity }}
+                                                        {% if form.quantity.errors %}
+                                                            <div class="invalid-feedback">{{ form.quantity.errors.0 }}</div>
+                                                        {% endif %}
+                                                    </div>
+                                                    <div class="col-md-2 mb-3">
+                                                        <label class="form-label">{{ form.price.label }}</label>
+                                                        {{ form.price }}
+                                                        {% if form.price.errors %}
+                                                            <div class="invalid-feedback">{{ form.price.errors.0 }}</div>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                                {% if form.non_field_errors %}
+                                                    <div class="alert alert-danger">
+                                                        {{ form.non_field_errors }}
+                                                    </div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                    
+                                    <div class="d-grid gap-2 mb-4">
+                                        <button type="button" class="btn btn-outline-primary add-item">
+                                            <i class="fas fa-plus me-2"></i>เพิ่มรายการ
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr class="my-4">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                        <a href="{% url 'receipt_list' %}" class="btn btn-secondary me-md-2">
+                                            <i class="fas fa-times me-1"></i>ยกเลิก
+                                        </a>
+                                        <button type="submit" class="btn btn-success" id="submit-btn">
+                                            <i class="fas fa-save me-1"></i>สร้างใบเสร็จ
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    {{ receipt_form.media.js }}
+    {{ formset.media.js }}
+
+    <script>
+        $(document).ready(function() {
+            function updateElementIndex(el, prefix, new_index) {
+                var id_regex = new RegExp('(' + prefix + '-\\d+-)');
+                var replacement = prefix + '-' + new_index + '-';
+                if ($(el).attr("for")) {
+                    $(el).attr("for", $(el).attr("for").replace(id_regex, replacement));
+                }
+                if (el.id) {
+                    el.id = el.id.replace(id_regex, replacement);
+                }
+                if (el.name) {
+                    el.name = el.name.replace(id_regex, replacement);
+                }
+            }
+
+            function updateFormIndexes() {
+                var form_count = $('#form-container .item-form').length;
+                $('#id_form-TOTAL_FORMS').val(form_count);
+                $('#form-container .item-form').each(function(index, form_element) {
+                    $(form_element).find('.card-header h6').html('<i class="fas fa-box me-2"></i>รายการที่ ' + (index + 1));
+                    $(form_element).find('*').each(function(inner_index, inner_element) {
+                        updateElementIndex(inner_element, 'form', index);
+                    });
+
+                    var $removeBtn = $(form_element).find('.remove-item');
+                    if (index === 0 && form_count === 1) {
+                        $removeBtn.hide();
+                    } else {
+                        $removeBtn.show();
+                    }
+                });
+            }
+
+            function initializeSelect2(container) {
+                container.find('[data-autocomplete-light-url]').each(function() {
+                    var $this = $(this);
+                    var url = $this.attr('data-autocomplete-light-url');
+                    
+                    if ($this.hasClass('select2-hidden-accessible')) {
+                        $this.select2('destroy');
+                    }
+                    
+                    $this.select2({
+                        theme: 'bootstrap-5',
+                        ajax: {
+                            url: url,
+                            dataType: 'json',
+                            delay: 300,
+                            data: function (params) {
+                                return {
+                                    q: params.term,
+                                    page: params.page || 1
+                                };
+                            },
+                            processResults: function (data, params) {
+                                params.page = params.page || 1;
+                                return {
+                                    results: data.results || data,
+                                    pagination: {
+                                        more: data.pagination ? data.pagination.more : false
+                                    }
+                                };
+                            },
+                            cache: true
+                        },
+                        minimumInputLength: 1,
+                        placeholder: 'พิมพ์เพื่อค้นหา...',
+                        allowClear: true
+                    });
+                });
+            }
+
+            function setupPriceAutoFill(container) {
+                container.find('select[name*="product"], select[name*="service"]').on('select2:select', function(e) {
+                    var $select = $(this);
+                    var $priceField = $select.closest('.card-body').find('input[name*="price"]');
+                    var data = e.params.data;
+                    
+                    if (data && data.price && !$priceField.val()) {
+                        $priceField.val(parseFloat(data.price).toFixed(2));
+                    }
+                });
+            }
+
+            $('.add-item').click(function() {
+                var $container = $('#form-container');
+                var $firstForm = $container.find('.item-form:first');
+                var $newForm = $firstForm.clone(true);
+                
+                $newForm.find('.select2-container').remove();
+                $newForm.find('select, input').val('');
+                $newForm.find('.is-invalid').removeClass('is-invalid');
+                $newForm.find('.invalid-feedback').remove();
+
+                $container.append($newForm);
+                updateFormIndexes();
+                
+                initializeSelect2($newForm);
+                setupPriceAutoFill($newForm);
+            });
+
+            $('#form-container').on('click', '.remove-item', function() {
+                var $form = $(this).closest('.item-form');
+                if ($('#form-container .item-form').length > 1) {
+                    $form.find('select').each(function() {
+                        if ($(this).hasClass('select2-hidden-accessible')) {
+                            $(this).select2('destroy');
+                        }
+                    });
+                    $form.remove();
+                    updateFormIndexes();
+                }
+            });
+
+            $('#receipt-form').on('submit', function(e) {
+                var isValid = true;
+                var $submitBtn = $('#submit-btn');
+                
+                var hasItems = false;
+                $('.item-form').each(function() {
+                    var $product = $(this).find('select[name*="product"]');
+                    var $service = $(this).find('select[name*="service"]');
+                    var $quantity = $(this).find('input[name*="quantity"]');
+                    var $price = $(this).find('input[name*="price"]');
+                    
+                    if ($product.val() || $service.val()) {
+                        hasItems = true;
+                        if (!$quantity.val() || !$price.val()) {
+                            isValid = false;
+                            $quantity.addClass('is-invalid');
+                            $price.addClass('is-invalid');
+                        } else {
+                            $quantity.removeClass('is-invalid');
+                            $price.removeClass('is-invalid');
+                        }
+                    }
+                });
+                
+                if (!hasItems) {
+                    e.preventDefault();
+                    alert('กรุณาเลือกสินค้าหรือบริการอย่างน้อย 1 รายการ');
+                    isValid = false;
+                }
+                
+                if (!isValid) {
+                    e.preventDefault();
+                    alert('กรุณากรอกข้อมูลให้ครบถ้วน');
+                } else {
+                    $submitBtn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-1"></i>กำลังสร้างใบเสร็จ...');
+                }
+            });
+            
+            initializeSelect2($(document));
+            setupPriceAutoFill($(document));
+            updateFormIndexes();
+        });
+    </script>
+</body>
+</html>

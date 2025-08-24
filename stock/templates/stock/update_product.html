@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="card p-4 shadow-sm">
+        <h1 class="card-title mb-4">แก้ไขสินค้า: {{ product.name }}</h1>
+        <form method="post">
+            {% csrf_token %}
+            {{ form|crispy }}
+            <button type="submit" class="btn btn-success mt-3">บันทึกการแก้ไข</button>
+            <a href="{% url 'product_list' %}" class="btn btn-secondary mt-3">ยกเลิก</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

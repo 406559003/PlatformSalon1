@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}ตั้งค่าระบบสะสมแต้ม{% endblock %}
+
+{% block content %}
+<div class="card p-4 shadow-sm">
+    <h1 class="mb-4">ตั้งค่าระบบสะสมแต้ม</h1>
+    <p class="lead">กำหนดจำนวนบาทที่ลูกค้าต้องใช้จ่ายเพื่อรับ 1 แต้ม และแต้มพิเศษเมื่อถึงเกณฑ์</p>
+    
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form|crispy }}
+        <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-primary mt-3">บันทึกการตั้งค่า</button>
+            <a href="{% url 'dashboard' %}" class="btn btn-secondary mt-2">ยกเลิก</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
