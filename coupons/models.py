@@ -13,3 +13,11 @@ class Coupon(models.Model):
 
     def __str__(self):
         return self.code
+
+class UsedCoupon(models.Model):
+    store = models.ForeignKey(Store, on_delete=models.CASCADE)
+    coupon = models.ForeignKey(Coupon, on_delete=models.CASCADE)
+    used_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'{self.coupon.code} used by {self.store.store_name}'

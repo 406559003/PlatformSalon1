@@ -26,7 +26,6 @@ class ReceiptForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         store = kwargs.pop('store', None)
         super().__init__(*args, **kwargs)
-
         if store:
             self.fields['customer'].queryset = Customer.objects.filter(store=store).order_by('name')
 
@@ -35,7 +34,6 @@ class ReceiptForm(forms.ModelForm):
 # ฟอร์มสำหรับรายการในใบเสร็จ (ReceiptItemForm)
 # ====================
 class ReceiptItemForm(forms.ModelForm):
-    # ใช้ autocomplete เพื่อค้นหาสินค้า
     product = forms.ModelChoiceField(
         queryset=Product.objects.none(),
         widget=autocomplete.ModelSelect2(
@@ -50,7 +48,6 @@ class ReceiptItemForm(forms.ModelForm):
         empty_label="เลือกสินค้า..."
     )
     
-    # ใช้ autocomplete เพื่อค้นหาบริการ
     service = forms.ModelChoiceField(
         queryset=Service.objects.none(),
         widget=autocomplete.ModelSelect2(
@@ -65,7 +62,6 @@ class ReceiptItemForm(forms.ModelForm):
         empty_label="เลือกบริการ..."
     )
     
-    # ฟิลด์ price
     price = forms.DecimalField(
         max_digits=10, 
         decimal_places=2, 
@@ -79,7 +75,6 @@ class ReceiptItemForm(forms.ModelForm):
         })
     )
     
-    # ฟิลด์ quantity
     quantity = forms.IntegerField(
         label='จำนวน',
         initial=1,
@@ -108,29 +103,25 @@ class ReceiptItemForm(forms.ModelForm):
         product = cleaned_data.get('product')
         service = cleaned_data.get('service')
         
-        # ตรวจสอบว่าต้องเลือกอย่างใดอย่างหนึ่งเท่านั้น
         if product and service:
             raise forms.ValidationError('กรุณาเลือกเฉพาะสินค้าหรือบริการเท่านั้น ไม่ควรเลือกทั้งคู่')
         
-        # ถ้าไม่มีการเลือกเลย ถือว่าฟอร์มว่างเปล่า (formsets จะจัดการ)
         if not product and not service:
-            return cleaned_data
+            # เพิ่มการตรวจสอบว่าฟอร์มนี้เป็นฟอร์มว่างเปล่าที่ควรถูกละทิ้งหรือไม่
+            if any(self.errors) or any(val for val in cleaned_data.values()):
+                raise forms.ValidationError('กรุณาเลือกสินค้าหรือบริการอย่างน้อย 1 รายการ')
+            return cleaned_data # ถือว่าฟอร์มว่างเปล่า
         
-        # ถ้าเลือกสินค้า ให้กำหนดราคาและบริการ
         if product:
             cleaned_data['price'] = product.price
             cleaned_data['service'] = None
         
-        # ถ้าเลือกบริการ ให้กำหนดราคาและสินค้า
         if service:
             cleaned_data['price'] = service.price
             cleaned_data['product'] = None
         
         return cleaned_data
 
-# ====================
-# Formset สำหรับจัดการหลายรายการในใบเสร็จ
-# ====================
 ReceiptItemFormset = formset_factory(
     ReceiptItemForm, 
     extra=1, 
