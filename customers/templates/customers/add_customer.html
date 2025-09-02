@@ -21,11 +21,20 @@
             <h1 class="mb-4">เพิ่มข้อมูลลูกค้าใหม่</h1>
             <form method="post">
                 {% csrf_token %}
-                {{ form.as_p }}
-                <div class="d-grid gap-2">
-                    <button type="submit" class="btn btn-primary mt-3">บันทึกข้อมูลลูกค้า</button>
-                    <a href="{% url 'customer_list' %}" class="btn btn-secondary mt-2">ยกเลิก</a>
-                </div>
+                {{ form.name.label_tag }}
+                {{ form.name }}
+                <small class="form-text text-muted">ชื่อลูกค้า (ตัวเลือก)</small>
+                
+                {{ form.phone_number.label_tag }}
+                {{ form.phone_number }}
+                <small class="form-text text-muted">เบอร์โทรศัพท์ลูกค้า (จำเป็น)</small>
+                
+                ...
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-primary mt-3">บันทึกข้อมูลลูกค้า</button> 
+            <a href="{% url 'customer_list' %}" class="btn btn-secondary mt-2">ยกเลิก</a>
+            </div>
+...
             </form>
         </div>
     </div>

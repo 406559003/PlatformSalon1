@@ -56,6 +56,11 @@
                             <i class="fa-solid fa-hand-holding-heart me-1"></i> จัดการบริการ
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'customer_login' %}">
+                            <i class="fa-solid fa-user-lock me-1"></i> ล็อกอินลูกค้า
+                        </a>
+                    </li>
                 </ul>
                 <span class="navbar-text me-3">
                     <i class="fas fa-user me-1"></i>สวัสดี, {{ request.user.username }}

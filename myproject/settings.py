@@ -146,3 +146,11 @@ CRISPY_TEMPLATE_PACK = 'bootstrap5'
 # เนื่องจากคุณใช้ dal และ dal_select2
 DAL_SELECT2_DEFAULT_CSS = 'dal_select2_static/select2.css'
 DAL_SELECT2_DEFAULT_JS = 'dal_select2_static/select2.full.js'
+
+# Twilio Configuration
+TWILIO_ACCOUNT_SID = 'ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'  # แทนที่ด้วย Account SID จริงของคุณ
+TWILIO_AUTH_TOKEN = 'your_auth_token_here'          # แทนที่ด้วย Auth Token จริงของคุณ
+TWILIO_PHONE_NUMBER = '+15017122661'                  # แทนที่ด้วยเบอร์โทรศัพท์ Twilio ของคุณ
+
+# หมายเหตุ: เพื่อความปลอดภัย ไม่ควรเก็บข้อมูลนี้ในโค้ดโดยตรง
+# ควรใช้ Environment variables แทนใน Production

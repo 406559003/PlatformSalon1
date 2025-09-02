@@ -1,0 +1,20 @@
+{% extends 'base.html' %} 
+
+{% block title %}Confirm Delete{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="card p-4 shadow-sm">
+        <h1 class="mb-4">ยืนยันการลบลูกค้า</h1>
+        <p>คุณแน่ใจหรือไม่ว่าต้องการลบข้อมูลลูกค้า **{{ customer.name|default:customer.phone_number }}**?</p>
+        <p class="text-danger">การกระทำนี้ไม่สามารถยกเลิกได้ และข้อมูลที่เกี่ยวข้องทั้งหมดจะถูกลบออก</p>
+        <form method="post">
+            {% csrf_token %}
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-danger mt-3">ยืนยันการลบ</button>
+                <a href="{% url 'customer_detail' customer.pk %}" class="btn btn-secondary mt-2">ยกเลิก</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

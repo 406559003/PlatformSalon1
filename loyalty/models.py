@@ -11,9 +11,8 @@ class LoyaltySetting(models.Model):
         decimal_places=4,
         default=0.1
     )
-    # เพิ่ม 2 บรรทัดนี้
     threshold_amount = models.IntegerField(default=5000)
     bonus_points = models.IntegerField(default=100)
 
     def __str__(self):
-        return f"Loyalty Settings for {self.store.name}"
+        return f"Loyalty Settings for {self.store.store_name}"

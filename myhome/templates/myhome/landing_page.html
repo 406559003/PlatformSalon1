@@ -1,90 +1,772 @@
-{% load static %}
 <!DOCTYPE html>
 <html lang="th">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>แพลตฟอร์มบริหารร้านเสริมสวย - Salón.ai</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>Beauty Salon Platform - หน้าหลัก</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
-        .hero-section {
-            background-color: #f8f9fa;
-            padding: 100px 0;
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Navigation */
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            z-index: 1000;
+            padding: 15px 0;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .logo i {
+            font-size: 32px;
+            color: #ff6b9d;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 10px 20px;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .login-btn {
+            background: linear-gradient(135deg, #ff6b9d, #c44569);
+            color: white !important;
+            padding: 12px 25px !important;
+            border-radius: 25px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .login-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(255, 107, 157, 0.3);
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             text-align: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
         }
-        .feature-card {
+
+        .hero-content {
+            max-width: 800px;
+            padding: 0 20px;
+            z-index: 2;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #ff6b9d, #c44569);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff6b9d, #c44569);
+            color: white;
+            padding: 15px 30px;
             border: none;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-            transition: transform 0.3s;
+            border-radius: 30px;
+            font-size: 18px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            cursor: pointer;
         }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(255, 107, 157, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 15px 35px rgba(255, 255, 255, 0.2);
+        }
+
+        /* Floating Elements */
+        .floating-elements {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .floating-icon {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.1);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .floating-icon:nth-child(1) { top: 20%; left: 10%; animation-delay: 0s; }
+        .floating-icon:nth-child(2) { top: 60%; left: 85%; animation-delay: 2s; }
+        .floating-icon:nth-child(3) { top: 30%; left: 80%; animation-delay: 4s; }
+        .floating-icon:nth-child(4) { top: 70%; left: 15%; animation-delay: 1s; }
+        .floating-icon:nth-child(5) { top: 10%; left: 70%; animation-delay: 3s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        /* Features Section */
+        .features {
+            padding: 100px 0;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .section-title {
+            text-align: center;
+            color: white;
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 50px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(15px);
+            border-radius: 25px;
+            padding: 40px 30px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            color: white;
+        }
+
         .feature-card:hover {
             transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, #ff6b9d, #c44569);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 35px;
+            color: white;
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .feature-card p {
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+
+        /* Services Section */
+        .services {
+            padding: 100px 0;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .service-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .service-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+        }
+
+        .service-icon {
+            width: 70px;
+            height: 70px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            color: white;
+        }
+
+        .service-card h4 {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .service-card p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* Stats Section */
+        .stats {
+            padding: 80px 0;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+            text-align: center;
+        }
+
+        .stat-item {
+            color: white;
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ff6b9d, #c44569);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-top: 10px;
+        }
+
+        /* Footer */
+        .footer {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            padding: 50px 0 30px;
+            color: white;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 30px;
+        }
+
+        .footer-section h3 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: #ff6b9d;
+        }
+
+        .footer-section p, .footer-section a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            line-height: 1.6;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .footer-section a:hover {
+            color: #ff6b9d;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .social-links a {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: all 0.3s ease;
+        }
+
+        .social-links a:hover {
+            background: #ff6b9d;
+            transform: scale(1.1);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .features-grid,
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Animations */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.8s ease forwards;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .bounce {
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-10px);
+            }
+            60% {
+                transform: translateY(-5px);
+            }
         }
     </style>
 </head>
 <body>
-
-    <nav class="navbar navbar-expand-lg navbar-light bg-light">
-        <div class="container">
-            <a class="navbar-brand" href="#">
-    <img src="https://thumbs.dreamstime.com/b/vector-beauty-logo-label-design-elements-woman-face-symbol-female-profile-circle-shape-purple-butterfly-hair-69952919.jpg" alt="โลโก้ Salón.ai" class="me-2" style="width: 30px; height: 30px; border-radius: 50%; object-fit: cover;">Salón.ai
-</a>
-            <a href="{% url 'signup' %}" class="btn btn-primary ms-auto">ลงทะเบียนฟรี</a>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-cut"></i>
+                <span>Beauty Salon Platform</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#home">หน้าหลัก</a></li>
+                <li><a href="#features">ฟีเจอร์</a></li>
+                <li><a href="#services">บริการ</a></li>
+                <li><a href="#contact">ติดต่อ</a></li>
+            </ul>
+            <a href="{% url 'login' %}" class="login-btn" onclick="showLogin()">
+                <i class="fas fa-sign-in-alt"></i> เข้าสู่ระบบ
+            </a>
         </div>
     </nav>
 
-    <header class="hero-section">
-        <div class="container">
-            <h1>ยกระดับการจัดการร้านเสริมสวยของคุณให้เป็นเรื่องง่าย</h1>
-            <p class="lead mt-3">ระบบบริหารจัดการธุรกิจร้านเสริมสวยครบวงจร ที่ช่วยให้คุณมีเวลามากขึ้นสำหรับลูกค้าคนสำคัญ</p>
-            <a href="#" class="btn btn-primary btn-lg mt-4">เริ่มต้นใช้งานฟรี</a>
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="floating-elements">
+            <i class="fas fa-spa floating-icon" style="font-size: 60px;"></i>
+            <i class="fas fa-cut floating-icon" style="font-size: 50px;"></i>
+            <i class="fas fa-heart floating-icon" style="font-size: 45px;"></i>
+            <i class="fas fa-magic floating-icon" style="font-size: 55px;"></i>
+            <i class="fas fa-gem floating-icon" style="font-size: 40px;"></i>
         </div>
-    </header>
+        
+        <div class="hero-content fade-in">
+            <h1>แพลตฟอร์มบริหารจัดการร้านเสริมสวย</h1>
+            <p>ระบบจัดการที่ครบครันสำหรับร้านเสริมสวย ตั้งแต่การจองนัดหมาย จัดการลูกค้า ยอดขาย ไปจนถึงโปรแกรมสะสมแต้ม ทุกอย่างในที่เดียว</p>
+            <div class="hero-buttons">
+                <a href="{% url 'signup' %}" class="btn-primary" onclick="showSignup()">
+                    <i class="fas fa-rocket"></i> สมัครสมาชิก
+                </a>
+                <a href="#features" class="btn-primary btn-secondary">
+                    <i class="fas fa-play-circle"></i> ดูฟีเจอร์
+                </a>
+            </div>
+        </div>
+    </section>
 
-    <section class="container my-5">
-        <h2 class="text-center mb-5">คุณสมบัติหลักของเรา</h2>
-        <div class="row text-center">
-            <div class="col-md-4 mb-4">
-                <div class="card feature-card h-100">
-                    <div class="card-body">
-                        <h5 class="card-title">การจัดการนัดหมาย</h5>
-                        <p class="card-text">ลูกค้าสามารถจองคิวได้เองผ่านระบบออนไลน์ ลดการทำงานซ้ำซ้อนและป้องกันการจองชนกัน</p>
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <div class="container">
+            <h2 class="section-title fade-in">ฟีเจอร์ครบครัน</h2>
+            <div class="features-grid">
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">
+                        <i class="fas fa-calendar-alt"></i>
                     </div>
+                    <h3>จัดการนัดหมาย</h3>
+                    <p>ระบบจองนัดหมายออนไลน์ที่ง่ายและสะดวก พร้อมการแจ้งเตือนอัตโนมัติ</p>
                 </div>
-            </div>
-            <div class="col-md-4 mb-4">
-                <div class="card feature-card h-100">
-                    <div class="card-body">
-                        <h5 class="card-title">จัดการพนักงาน</h5>
-                        <p class="card-text">ติดตามตารางการทำงาน ค่าคอมมิชชัน และประสิทธิภาพของพนักงานแต่ละคนได้แบบเรียลไทม์</p>
+                
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">
+                        <i class="fas fa-users"></i>
                     </div>
+                    <h3>จัดการลูกค้า</h3>
+                    <p>เก็บข้อมูลลูกค้า ประวัติการใช้บริการ และสร้างความสัมพันธ์ที่ดี</p>
                 </div>
-            </div>
-            <div class="col-md-4 mb-4">
-                <div class="card feature-card h-100">
-                    <div class="card-body">
-                        <h5 class="card-title">รายงานและวิเคราะห์</h5>
-                        <p class="card-text">สรุปยอดขาย บริการที่ได้รับความนิยม และข้อมูลเชิงลึกอื่น ๆ เพื่อช่วยให้คุณตัดสินใจทางธุรกิจได้ดีขึ้น</p>
+                
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line"></i>
                     </div>
+                    <h3>รายงานยอดขาย</h3>
+                    <p>วิเคราะห์ผลประกอบการ สถิติรายได้ และรายงานที่ช่วยในการตัดสินใจ</p>
+                </div>
+                
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">
+                        <i class="fas fa-boxes"></i>
+                    </div>
+                    <h3>จัดการสต็อก</h3>
+                    <p>ติดตามสินค้าคงคลัง การสั่งซื้อ และการแจ้งเตือนเมื่อสินค้าใกล้หมด</p>
+                </div>
+                
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">
+                        <i class="fas fa-gift"></i>
+                    </div>
+                    <h3>โปรแกรมสะสมแต้ม</h3>
+                    <p>สร้างความภักดีของลูกค้าด้วยระบบสะสมแต้มและรางวัลพิเศษ</p>
+                </div>
+                
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h3>ใช้งานง่าย</h3>
+                    <p>อินเทอร์เฟซที่เรียบง่าย ใช้งานได้ทั้งบนมือถือและคอมพิวเตอร์</p>
                 </div>
             </div>
         </div>
     </section>
 
-    <section class="bg-primary text-white text-center py-5">
+    <!-- Services Section -->
+    <section class="services" id="services">
         <div class="container">
-            <h2>พร้อมที่จะยกระดับธุรกิจของคุณแล้วหรือยัง?</h2>
-            <p class="lead mt-3">เริ่มต้นใช้งานวันนี้และสัมผัสกับประสบการณ์การจัดการที่ง่ายกว่าเดิม</p>
-            <a href="#" class="btn btn-light btn-lg mt-4">ลงทะเบียนฟรี</a>
+            <h2 class="section-title fade-in" style="color: white;">บริการของเรา</h2>
+            <div class="services-grid">
+                <div class="service-card fade-in" onclick="showServiceDetail('booking')">
+                    <div class="service-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <h4>ระบบจองนัดหมาย</h4>
+                    <p>จองออนไลน์ 24/7</p>
+                </div>
+                
+                <div class="service-card fade-in" onclick="showServiceDetail('pos')">
+                    <div class="service-icon">
+                        <i class="fas fa-cash-register"></i>
+                    </div>
+                    <h4>ระบบ POS</h4>
+                    <p>ขายและคิดเงินง่ายๆ</p>
+                </div>
+                
+                <div class="service-card fade-in" onclick="showServiceDetail('inventory')">
+                    <div class="service-icon">
+                        <i class="fas fa-warehouse"></i>
+                    </div>
+                    <h4>จัดการคลังสินค้า</h4>
+                    <p>ติดตามสต็อกแบบเรียลไทม์</p>
+                </div>
+                
+                <div class="service-card fade-in" onclick="showServiceDetail('crm')">
+                    <div class="service-icon">
+                        <i class="fas fa-handshake"></i>
+                    </div>
+                    <h4>จัดการลูกค้า</h4>
+                    <p>CRM ครบครันสำหรับธุรกิจ</p>
+                </div>
+                
+                <div class="service-card fade-in" onclick="showServiceDetail('marketing')">
+                    <div class="service-icon">
+                        <i class="fas fa-bullhorn"></i>
+                    </div>
+                    <h4>เครื่องมือการตลาด</h4>
+                    <p>ส่งข้อความและโปรโมชั่น</p>
+                </div>
+                
+                <div class="service-card fade-in" onclick="showServiceDetail('analytics')">
+                    <div class="service-icon">
+                        <i class="fas fa-chart-pie"></i>
+                    </div>
+                    <h4>รายงานและวิเคราะห์</h4>
+                    <p>ข้อมูลเชิงลึกเพื่อการตัดสินใจ</p>
+                </div>
+            </div>
         </div>
     </section>
 
-    <footer class="bg-dark text-white text-center py-3 mt-5">
+    <!-- Stats Section -->
+    <section class="stats">
         <div class="container">
-            <p>&copy; 2025 Salón.ai. All rights reserved.</p>
+            <div class="stats-grid">
+                <div class="stat-item fade-in">
+                    <div class="stat-number">500+</div>
+                    <div class="stat-label">ร้านค้าที่ใช้บริการ</div>
+                </div>
+                
+                <div class="stat-item fade-in">
+                    <div class="stat-number">10K+</div>
+                    <div class="stat-label">การจองรายเดือน</div>
+                </div>
+                
+                <div class="stat-item fade-in">
+                    <div class="stat-number">99.9%</div>
+                    <div class="stat-label">อัพไทม์ของระบบ</div>
+                </div>
+                
+                <div class="stat-item fade-in">
+                    <div class="stat-number">24/7</div>
+                    <div class="stat-label">การสนับสนุน</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer" id="contact">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>เกี่ยวกับเรา</h3>
+                    <p>เราเป็นแพลตฟอร์มที่ช่วยให้ร้านเสริมสวยสามารถจัดการธุรกิจได้อย่างมีประสิทธิภาพมากขึ้น</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-line"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>ฟีเจอร์หลัก</h3>
+                    <a href="#">จัดการนัดหมาย</a>
+                    <a href="#">จัดการลูกค้า</a>
+                    <a href="#">จัดการสต็อก</a>
+                    <a href="#">รายงานยอดขาย</a>
+                    <a href="#">โปรแกรมสะสมแต้ม</a>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>สนับสนุน</h3>
+                    <a href="#">คู่มือการใช้งาน</a>
+                    <a href="#">คำถามที่พบบ่อย</a>
+                    <a href="#">ติดต่อเรา</a>
+                    <a href="#">รายงานปัญหา</a>
+                    <a href="#">ข้อตกลงการใช้งาน</a>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>ติดต่อเรา</h3>
+                    <p><i class="fas fa-phone"></i> 02-XXX-XXXX</p>
+                    <p><i class="fas fa-envelope"></i> support@beautysalon.com</p>
+                    <p><i class="fas fa-map-marker-alt"></i> กรุงเทพมหานคร ประเทศไทย</p>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2024 Beauty Salon Platform. สงวนลิขสิทธิ์.</p>
+            </div>
         </div>
     </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Smooth scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Fade in animation on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.animationPlayState = 'running';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-in').forEach(el => {
+            el.style.animationPlayState = 'paused';
+            observer.observe(el);
+        });
+
+        // Functions for buttons
+        function showLogin() {
+            alert('เปิดหน้า Login - เชื่อมต่อไปยัง /login/');
+            console.log('Navigate to /login/');
+        }
+
+        function showSignup() {
+            alert('เปิดหน้า Sign Up - เชื่อมต่อไปยัง /signup/');
+            console.log('Navigate to /signup/');
+        }
+
+        function showServiceDetail(service) {
+            const messages = {
+                'booking': 'ระบบจองนัดหมายออนไลน์ที่สะดวกและง่ายต่อการใช้งาน',
+                'pos': 'ระบบขายหน้าร้านที่รวดเร็วและแม่นยำ',
+                'inventory': 'จัดการคลังสินค้าแบบเรียลไทม์',
+                'crm': 'ระบบจัดการลูกค้าครบครัน',
+                'marketing': 'เครื่องมือการตลาดสำหรับธุรกิจ',
+                'analytics': 'รายงานและการวิเคราะห์ข้อมูล'
+            };
+            
+            alert(messages[service] || 'ข้อมูลบริการ');
+        }
+
+        // Add bounce animation to hero buttons
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                document.querySelector('.hero-buttons').classList.add('bounce');
+            }, 2000);
+        });
+
+        // Parallax effect for floating elements
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const parallaxElements = document.querySelectorAll('.floating-icon');
+            
+            parallaxElements.forEach((element, index) => {
+                const speed = 0.5 + (index * 0.1);
+                element.style.transform = `translateY(${scrolled * speed}px) rotate(${scrolled * 0.1}deg)`;
+            });
+        });
+    </script>
 </body>
 </html>

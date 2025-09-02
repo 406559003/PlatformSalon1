@@ -6,6 +6,7 @@ from sales.models import Receipt
 from .models import LoyaltySetting
 from .forms import LoyaltySettingForm
 from django.contrib import messages
+from decimal import Decimal # ต้อง import Decimal เข้ามาด้วย
 
 def calculate_and_update_points(receipt):
     """
@@ -19,10 +20,12 @@ def calculate_and_update_points(receipt):
             threshold = settings.threshold_amount
             bonus_points = settings.bonus_points
         except LoyaltySetting.DoesNotExist:
-            points_per_baht = 0.1
-            threshold = 5000
+            points_per_baht = Decimal('0.1') # กำหนดค่า default ให้เป็น Decimal
+            threshold = Decimal('5000')
             bonus_points = 100
         
+        # แปลง points_per_baht ให้เป็น Decimal ก่อนการคูณ
+        # new_points = int(receipt.total_amount * Decimal(str(points_per_baht)))
         new_points = int(receipt.total_amount * points_per_baht)
         
         # เพิ่มเงื่อนไขสำหรับแต้มพิเศษ
