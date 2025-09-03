@@ -4,7 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.db.models import Sum
 from .models import Receipt, ReceiptItem
-from .forms import ReceiptForm, ProductReceiptItemFormset, ServiceReceiptItemFormset # นำเข้า Formset ที่แยกแล้ว
+from .forms import ReceiptForm, ReceiptItemFormset
 from stock.models import Product
 from customers.models import Customer
 from loyalty.views import calculate_and_update_points
@@ -17,7 +17,7 @@ import base64
 from io import BytesIO
 from django.contrib import messages
 from django.utils import timezone
-from decimal import Decimal # เพิ่มการนำเข้า Decimal เพื่อความแม่นยำทางการเงิน
+from decimal import Decimal
 
 # ตั้งค่าฟอนต์สำหรับ matplotlib ให้รองรับภาษาไทย
 try:
@@ -34,12 +34,20 @@ def create_receipt(request):
         return redirect('dashboard')
     
     if request.method == 'POST':
-        receipt_form = ReceiptForm(request.POST)
-        formset_products = ProductReceiptItemFormset(request.POST, prefix='products')
-        formset_services = ServiceReceiptItemFormset(request.POST, prefix='services')
+        receipt_form = ReceiptForm(request.POST, store=store)
+        formset = ReceiptItemFormset(request.POST, form_kwargs={'store': store})
         coupon_code = request.POST.get('coupon_code')
 
-        if receipt_form.is_valid() and formset_products.is_valid() and formset_services.is_valid():
+        if receipt_form.is_valid() and formset.is_valid():
+            items_exist = any(form.cleaned_data for form in formset if form.cleaned_data and not form.cleaned_data.get('DELETE', False))
+            if not items_exist:
+                messages.error(request, "กรุณาเพิ่มรายการสินค้าหรือบริการอย่างน้อยหนึ่งรายการ")
+                context = {
+                    'receipt_form': receipt_form,
+                    'formset': formset,
+                }
+                return render(request, 'sales/create_receipt.html', context)
+
             with transaction.atomic():
                 discount_amount = Decimal('0.00')
                 coupon = None
@@ -58,16 +66,17 @@ def create_receipt(request):
 
                 total_amount = Decimal('0.00')
 
-                # Process product items
-                for form in formset_products:
+                for form in formset:
                     if form.cleaned_data and not form.cleaned_data.get('DELETE', False):
                         product = form.cleaned_data.get('product')
+                        service = form.cleaned_data.get('service')
                         quantity = form.cleaned_data.get('quantity')
                         price = form.cleaned_data.get('price')
                         
                         ReceiptItem.objects.create(
                             receipt=receipt,
                             product=product,
+                            service=service,
                             price=price,
                             quantity=quantity
                         )
@@ -77,25 +86,9 @@ def create_receipt(request):
                             product.quantity -= quantity
                             product.save()
 
-                # Process service items
-                for form in formset_services:
-                    if form.cleaned_data and not form.cleaned_data.get('DELETE', False):
-                        service = form.cleaned_data.get('service')
-                        quantity = form.cleaned_data.get('quantity')
-                        price = form.cleaned_data.get('price')
-                        
-                        ReceiptItem.objects.create(
-                            receipt=receipt,
-                            service=service,
-                            price=price,
-                            quantity=quantity
-                        )
-                        total_amount += price * quantity
-
                 receipt.total_amount = total_amount - discount_amount
                 receipt.save()
                 
-                # Create a record of the used coupon after a successful transaction
                 if coupon:
                     UsedCoupon.objects.create(
                         store=store,
@@ -107,20 +100,25 @@ def create_receipt(request):
                 calculate_and_update_points(receipt)
                 
             messages.success(request, "สร้างใบเสร็จเรียบร้อยแล้ว")
-            return redirect('receipt_detail', pk=receipt.pk) # เปลี่ยนไปหน้า detail เพื่อแสดงผลลัพธ์
+            return redirect('receipt_detail', pk=receipt.pk)
+        
+        else:
+            context = {
+                'receipt_form': receipt_form,
+                'formset': formset,
+            }
+            return render(request, 'sales/create_receipt.html', context)
+
     else:
         receipt_form = ReceiptForm(store=store)
-        formset_products = ProductReceiptItemFormset(prefix='products')
-        formset_services = ServiceReceiptItemFormset(prefix='services')
+        formset = ReceiptItemFormset(form_kwargs={'store': store})
 
     context = {
         'receipt_form': receipt_form,
-        'formset_products': formset_products, # เปลี่ยนชื่อ formset เป็น formset_products
-        'formset_services': formset_services, # เพิ่ม formset_services
+        'formset': formset,
     }
     return render(request, 'sales/create_receipt.html', context)
 
-# โค้ดส่วนอื่น ๆ ที่ไม่เกี่ยวข้องกับการแก้ไข
 @login_required
 def receipt_list(request):
     store = request.user.store
@@ -130,10 +128,15 @@ def receipt_list(request):
 @login_required
 def receipt_detail(request, pk):
     receipt = get_object_or_404(Receipt, pk=pk, store=request.user.store)
-    items = ReceiptItem.objects.filter(receipt=receipt)
+    
+    items_with_total = []
+    for item in receipt.receiptitem_set.all():
+        item.total_price = item.price * item.quantity
+        items_with_total.append(item)
+
     context = {
         'receipt': receipt,
-        'items': items,
+        'items': items_with_total,
     }
     return render(request, 'sales/receipt_detail.html', context)
 

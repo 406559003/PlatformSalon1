@@ -7,16 +7,16 @@ from stock.models import Product
 from customers.models import Customer
 from services.models import Service
 from django.core.exceptions import ValidationError
+from decimal import Decimal
 
-# ====================
 # ฟอร์มหลักสำหรับใบเสร็จ (ReceiptForm)
-# ====================
 class ReceiptForm(forms.ModelForm):
     customer = forms.ModelChoiceField(
         queryset=Customer.objects.none(),
         widget=autocomplete.ModelSelect2(url='customer-autocomplete'),
         label="ลูกค้า",
-        empty_label="เลือกลูกค้า..."
+        empty_label="เลือกลูกค้า...",
+        required=False
     )
 
     class Meta:
@@ -30,9 +30,7 @@ class ReceiptForm(forms.ModelForm):
             self.fields['customer'].queryset = Customer.objects.filter(store=store).order_by('name')
 
 
-# ====================
 # ฟอร์มสำหรับรายการในใบเสร็จ (ReceiptItemForm)
-# ====================
 class ReceiptItemForm(forms.ModelForm):
     product = forms.ModelChoiceField(
         queryset=Product.objects.none(),
@@ -93,7 +91,6 @@ class ReceiptItemForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         store = kwargs.pop('store', None)
         super().__init__(*args, **kwargs)
-
         if store:
             self.fields['product'].queryset = Product.objects.filter(store=store).order_by('name')
             self.fields['service'].queryset = Service.objects.filter(store=store).order_by('name')
@@ -107,19 +104,9 @@ class ReceiptItemForm(forms.ModelForm):
             raise forms.ValidationError('กรุณาเลือกเฉพาะสินค้าหรือบริการเท่านั้น ไม่ควรเลือกทั้งคู่')
         
         if not product and not service:
-            # เพิ่มการตรวจสอบว่าฟอร์มนี้เป็นฟอร์มว่างเปล่าที่ควรถูกละทิ้งหรือไม่
-            if any(self.errors) or any(val for val in cleaned_data.values()):
+            if self.has_changed() and not self.cleaned_data.get('DELETE', False):
                 raise forms.ValidationError('กรุณาเลือกสินค้าหรือบริการอย่างน้อย 1 รายการ')
-            return cleaned_data # ถือว่าฟอร์มว่างเปล่า
-        
-        if product:
-            cleaned_data['price'] = product.price
-            cleaned_data['service'] = None
-        
-        if service:
-            cleaned_data['price'] = service.price
-            cleaned_data['product'] = None
-        
+
         return cleaned_data
 
 ReceiptItemFormset = formset_factory(
